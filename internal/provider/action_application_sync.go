@@ -15,6 +15,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
+const (
+	syncDefaultTimeoutSecs  = int64(300)
+	syncPollIntervalSeconds = 5
+)
+
 var (
 	_ action.Action              = (*syncApplicationAction)(nil)
 	_ action.ActionWithConfigure = (*syncApplicationAction)(nil)
@@ -143,7 +148,7 @@ func (a *syncApplicationAction) Invoke(ctx context.Context, req action.InvokeReq
 		return
 	}
 
-	timeoutSecs := int64(300)
+	timeoutSecs := syncDefaultTimeoutSecs
 	if !config.Timeout.IsNull() && !config.Timeout.IsUnknown() {
 		timeoutSecs = config.Timeout.ValueInt64()
 	}
@@ -202,7 +207,7 @@ func (a *syncApplicationAction) Invoke(ctx context.Context, req action.InvokeReq
 		case <-ctx.Done():
 			resp.Diagnostics.AddError("Context cancelled", ctx.Err().Error())
 			return
-		case <-time.After(5 * time.Second):
+		case <-time.After(syncPollIntervalSeconds * time.Second):
 		}
 	}
 }
