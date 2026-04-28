@@ -5,6 +5,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/providervalidator"
+	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
@@ -15,7 +16,10 @@ import (
 )
 
 // Ensure ArgoCDProvider satisfies various provider interfaces.
-var _ provider.Provider = (*ArgoCDProvider)(nil)
+var (
+	_ provider.Provider            = (*ArgoCDProvider)(nil)
+	_ provider.ProviderWithActions = (*ArgoCDProvider)(nil)
+)
 
 type ArgoCDProvider struct {
 	// version is set to the provider version on release, "dev" when the
@@ -250,6 +254,7 @@ func (p *ArgoCDProvider) Configure(ctx context.Context, req provider.ConfigureRe
 
 	resp.DataSourceData = server
 	resp.ResourceData = server
+	resp.ActionData = server
 }
 
 func (p *ArgoCDProvider) Resources(context.Context) []func() resource.Resource {
@@ -266,5 +271,11 @@ func (p *ArgoCDProvider) Resources(context.Context) []func() resource.Resource {
 func (p *ArgoCDProvider) DataSources(context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
 		NewArgoCDApplicationDataSource,
+	}
+}
+
+func (p *ArgoCDProvider) Actions(context.Context) []func() action.Action {
+	return []func() action.Action{
+		NewSyncApplicationAction,
 	}
 }
